@@ -16,7 +16,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
 
-  const isHome = pathname === "/";
+  const isHome = pathname === "/admin";
+  const isPublic = pathname === "/";
 
   useEffect(() => {
     const unsub = auth.onAuthStateChanged(async (user) => {
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }
         }
       } else {
-        if (pathname !== "/login") router.push("/login");
+        if (pathname !== "/login" && pathname !== "/") router.push("/login");
       }
     });
     return () => unsub();
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }, [pathname]);
 
   const navLinks = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Sales", href: "/sales", icon: ShoppingCart, needsShop: true },
     { name: "Buyers", href: "/buyer-statement", icon: Users },
     { name: "Samples", href: "/samples", icon: Box },
@@ -60,7 +61,51 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   if (pathname === "/login") {
     return (
-      <html lang="en">
+      <html lang="bn">
+        <head>
+          <title>Jahid Accessories | গার্মেন্টস এক্সেসরিজ — মিরপুর ও সদরঘাট, ঢাকা</title>
+          <meta name="description" content="Jahid Accessories — বাংলাদেশে গার্মেন্টস এক্সেসরিজের বিশ্বস্ত সরবরাহকারী। বোতাম, জিপার, সুতা, লেবেলসহ সব ধরনের এক্সেসরিজ। দোকান: মিরপুর ও সদরঘাট, ঢাকা। ফোন: 01701665861" />
+          <meta name="keywords" content="Jahid Accessories, garments accessories Bangladesh, গার্মেন্টস এক্সেসরিজ, button zipper thread label Dhaka, Mirpur Sadarghat" />
+          <link rel="canonical" href="https://jahidaccessories.com/" />
+          <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/icon.svg" />
+          <link rel="manifest" href="/manifest.json" />
+          <meta name="theme-color" content="#1F2D5C" />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Jahid Accessories" />
+          <meta property="og:title" content="Jahid Accessories | গার্মেন্টস এক্সেসরিজ — ঢাকা" />
+          <meta property="og:description" content="বোতাম, জিপার, সুতা, লেবেলসহ সব ধরনের গার্মেন্টস এক্সেসরিজ। মিরপুর ও সদরঘাট, ঢাকা। ফোন: 01701665861" />
+          <meta property="og:url" content="https://jahidaccessories.com/" />
+          <meta property="og:image" content="https://jahidaccessories.com/logo.svg" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </head>
+        <body>
+          {children}
+        </body>
+      </html>
+    );
+  }
+
+  if (isPublic) {
+    return (
+      <html lang="bn">
+        <head>
+          <title>Jahid Accessories | গার্মেন্টস এক্সেসরিজ — মিরপুর ও সদরঘাট, ঢাকা</title>
+          <meta name="description" content="Jahid Accessories — বাংলাদেশে গার্মেন্টস এক্সেসরিজের বিশ্বস্ত সরবরাহকারী। বোতাম, জিপার, সুতা, লেবেলসহ সব ধরনের এক্সেসরিজ। দোকান: মিরপুর ও সদরঘাট, ঢাকা। ফোন: 01701665861" />
+          <meta name="keywords" content="Jahid Accessories, garments accessories Bangladesh, গার্মেন্টস এক্সেসরিজ, button zipper thread label Dhaka, Mirpur Sadarghat" />
+          <link rel="canonical" href="https://jahidaccessories.com/" />
+          <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/icon.svg" />
+          <link rel="manifest" href="/manifest.json" />
+          <meta name="theme-color" content="#1F2D5C" />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Jahid Accessories" />
+          <meta property="og:title" content="Jahid Accessories | গার্মেন্টস এক্সেসরিজ — ঢাকা" />
+          <meta property="og:description" content="বোতাম, জিপার, সুতা, লেবেলসহ সব ধরনের গার্মেন্টস এক্সেসরিজ। মিরপুর ও সদরঘাট, ঢাকা। ফোন: 01701665861" />
+          <meta property="og:url" content="https://jahidaccessories.com/" />
+          <meta property="og:image" content="https://jahidaccessories.com/logo.svg" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </head>
         <body>
           {children}
         </body>
@@ -69,13 +114,30 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <html lang="en">
-      <body>
+    <html lang="bn">
+        <head>
+          <title>Jahid Accessories | গার্মেন্টস এক্সেসরিজ — মিরপুর ও সদরঘাট, ঢাকা</title>
+          <meta name="description" content="Jahid Accessories — বাংলাদেশে গার্মেন্টস এক্সেসরিজের বিশ্বস্ত সরবরাহকারী। বোতাম, জিপার, সুতা, লেবেলসহ সব ধরনের এক্সেসরিজ। দোকান: মিরপুর ও সদরঘাট, ঢাকা। ফোন: 01701665861" />
+          <meta name="keywords" content="Jahid Accessories, garments accessories Bangladesh, গার্মেন্টস এক্সেসরিজ, button zipper thread label Dhaka, Mirpur Sadarghat" />
+          <link rel="canonical" href="https://jahidaccessories.com/" />
+          <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/icon.svg" />
+          <link rel="manifest" href="/manifest.json" />
+          <meta name="theme-color" content="#1F2D5C" />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Jahid Accessories" />
+          <meta property="og:title" content="Jahid Accessories | গার্মেন্টস এক্সেসরিজ — ঢাকা" />
+          <meta property="og:description" content="বোতাম, জিপার, সুতা, লেবেলসহ সব ধরনের গার্মেন্টস এক্সেসরিজ। মিরপুর ও সদরঘাট, ঢাকা। ফোন: 01701665861" />
+          <meta property="og:url" content="https://jahidaccessories.com/" />
+          <meta property="og:image" content="https://jahidaccessories.com/logo.svg" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </head>
+        <body>
         <div className="flex h-screen bg-gray-50">
           {!isHome && (
             <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-brand-navy text-white transform ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} md:relative md:translate-x-0 transition-transform duration-300`}>
               <div className="flex items-center justify-between p-4 border-b border-white/10">
-                <h1 className="text-xl font-bold">Jahid Accessories</h1>
+                <img src="/logo-dark.svg" alt="Jahid Accessories" className="h-10 w-auto" />
                 <button onClick={() => setIsSidebarOpen(false)} className="md:hidden"><X size={24} /></button>
               </div>
               
