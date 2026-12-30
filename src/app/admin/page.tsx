@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { db } from "../../lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import { Store, Package, Wallet, ArrowRight } from "lucide-react";
+import { Store, Package, Wallet, ArrowRight, Users, Box, ShoppingCart, TrendingUp } from "lucide-react";
 
 const CACHE_KEY = "homeCacheV1";
 const money = (n: any) => "৳" + (Math.round(Number(n || 0) * 100) / 100).toLocaleString("en-IN");
@@ -41,6 +41,8 @@ export default function HomePage() {
   const [shopInv, setShopInv] = useState<any[]>([]);
   const [todayStatements, setTodayStatements] = useState<any[]>([]);
   const [todayParty, setTodayParty] = useState<any[]>([]);
+  const [allParty, setAllParty] = useState<any[]>([]);
+  const [samples, setSamples] = useState<any[]>([]);
   const [fresh, setFresh] = useState(false);
   const [cache, setCache] = useState<any>(null);
   const ready = useRef<any>({});
@@ -67,6 +69,8 @@ export default function HomePage() {
       onSnapshot(query(collection(db, "shop_inventories")), s => { setShopInv(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("inv"); }),
       onSnapshot(query(collection(db, "shop_statements"), where("date", ">=", startIso)), s => { setTodayStatements(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("stm"); }),
       onSnapshot(query(collection(db, "buyer_orders"), where("date", ">=", startIso)), s => { setTodayParty(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("party"); }),
+      onSnapshot(query(collection(db, "buyer_orders")), s => setAllParty(s.docs.map(d => d.data()))),
+      onSnapshot(query(collection(db, "samples")), s => setSamples(s.docs.map(d => d.data()))),
     ];
     return () => subs.forEach(u => u());
   }, []);
@@ -101,6 +105,13 @@ export default function HomePage() {
     return fresh || sameDay ? r : { stock: r.stock };
   };
 
+  // মালিকের এক নজরের সংখ্যা
+  const partyDue = allParty.filter(t => t.type === "Delivery").reduce((a, t) => a + Number(t.amount || 0), 0)
+    - allParty.filter(t => t.type === "Payment").reduce((a, t) => a + Number(t.amount || 0), 0);
+  const todaySalesTotal = Object.values(live.shops).reduce((a: number, r: any) => a + Number(r.sales || 0) + Number(r.party || 0), 0);
+  const sampleRunning = samples.filter(x => !["Approved", "Rejected"].includes(x.currentStatus)).length;
+  const sampleByShop = (name: string) => samples.filter(x => x.shop === name && !["Approved", "Rejected"].includes(x.currentStatus)).length;
+
   let dateLabel = "";
   try { dateLabel = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
 
@@ -124,6 +135,30 @@ export default function HomePage() {
           <p className="text-xs text-white/70">লাভ-লস, মালের দাম, পার্টির পাওনা, আমার দেনা</p>
         </div>
         <ArrowRight size={20} className="text-white/70" />
+      </div>
+
+      {/* এক নজরে */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div onClick={() => router.push("/buyer-statement")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
+          <div className="flex items-center gap-2 text-red-600 mb-1"><Users size={18} /><p className="text-xs font-bold text-gray-500">মোট পার্টি বাকি</p></div>
+          <p className="text-xl md:text-2xl font-bold text-red-600">{money(partyDue)}</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">সব পার্টি মিলিয়ে পাওনা</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+          <div className="flex items-center gap-2 text-green-600 mb-1"><TrendingUp size={18} /><p className="text-xs font-bold text-gray-500">আজ মোট বিক্রি</p></div>
+          <p className="text-xl md:text-2xl font-bold text-green-700">{fresh ? money(todaySalesTotal) : "…"}</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">দুই দোকান: লোকাল + পার্টি বিল</p>
+        </div>
+        <div onClick={() => router.push("/samples")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
+          <div className="flex items-center gap-2 text-brand-navy mb-1"><Box size={18} /><p className="text-xs font-bold text-gray-500">চলমান স্যাম্পল</p></div>
+          <p className="text-xl md:text-2xl font-bold text-brand-navy">{sampleRunning}টি</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">{shopList.map((sh: any) => `${sh.name}: ${sampleByShop(sh.name)}`).join(" · ") || "দুই দোকান মিলিয়ে"}</p>
+        </div>
+        <div onClick={() => router.push("/warehouse")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
+          <div className="flex items-center gap-2 text-[#9A7B1E] mb-1"><Package size={18} /><p className="text-xs font-bold text-gray-500">ওয়্যারহাউস মাল</p></div>
+          <p className="text-xl md:text-2xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
+          <p className="text-[11px] text-gray-400 mt-0.5">{wh ? `${wh.count} আইটেম (সাইজ/রঙসহ)` : "লোড হচ্ছে"}</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -178,6 +213,10 @@ export default function HomePage() {
                 <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
                   <span className="text-xs text-gray-500">মালের দাম</span>
                   <b className="text-brand-navy"><Num value={st.stock} /></b>
+                </div>
+                <div className="flex justify-between items-center text-sm px-1">
+                  <span className="text-gray-500 flex items-center gap-1"><Box size={14} /> চলমান স্যাম্পল</span>
+                  <b className="text-brand-navy">{sampleByShop(shop.name)}টি</b>
                 </div>
               </div>
               <div className="border-t px-4 py-2 text-sm font-bold text-green-700 flex justify-between items-center">খুলুন <ArrowRight size={16} /></div>
